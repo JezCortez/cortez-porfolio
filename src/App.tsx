@@ -120,7 +120,7 @@ const aboutBentoCards = [
     label: "Craft",
   },
   {
-    title: "10+ Projects Shipped",
+    title: "5+ Projects Shipped",
     description: "Idea to launch.",
     label: "Delivery",
   },
