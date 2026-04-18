@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>algorithm visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090909;
+  --bg2: #141414;
+  --bg3: #1f1f1f;
+  --panel: rgba(34, 34, 34, 0.58);
+  --panel-soft: rgba(42, 42, 42, 0.48);
+  --border: rgba(255, 255, 255, 0.2);
+  --border2: rgba(255, 255, 255, 0.32);
+  --text: #f0f0f0;
+  --muted: #9f9f9f;
+  --dim: #7b7b7b;
+  --accent: #d0d0d0;
+  --accent-soft: #ececec;
+  --accent-deep: #b2b2b2;
+  --ok: #c8c8c8;
+  --warn: #bababa;
+  --danger: #8a8a8a;
+  --radius: 12px;
+  --font-body: 'DM Sans', sans-serif;
+  --mono: 'Space Mono', monospace;
+  --glass-layer-1: rgba(255, 255, 255, 0.08);
+  --glass-layer-2: rgba(176, 176, 176, 0.12);
+  --glass-layer-3: rgba(70, 70, 70, 0.18);
+  --glass-layer-4: rgba(92, 92, 92, 0.2);
+  --glass-layer-5: rgba(48, 48, 48, 0.16);
+  --glass-shadow-outer: rgba(20, 20, 20, 0.32);
+  --glass-shadow-inner: rgba(56, 56, 56, 0.16);
+  --glass-blur: 18px;
+  --glass-sat: 100%;
+  --glass-bright: 1.06;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background:
+    radial-gradient(circle at 14% -12%, rgba(230, 230, 230, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 86% 10%, rgba(175, 175, 175, 0.2) 0%, transparent 44%),
+    linear-gradient(180deg, #0b0b0b 0%, #090909 100%);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+body[data-theme='light'] {
+  --bg: #f3f3f3;
+  --bg2: #f8f8f8;
+  --bg3: #ececec;
+  --panel: rgba(247, 247, 247, 0.82);
+  --panel-soft: rgba(236, 236, 236, 0.78);
+  --border: rgba(120, 120, 120, 0.2);
+  --border2: rgba(120, 120, 120, 0.32);
+  --text: #181818;
+  --muted: #666666;
+  --dim: #7a7a7a;
+  --glass-layer-1: rgba(255, 255, 255, 0.44);
+  --glass-layer-2: rgba(230, 230, 230, 0.38);
+  --glass-layer-3: rgba(205, 205, 205, 0.33);
+  --glass-layer-4: rgba(212, 212, 212, 0.28);
+  --glass-layer-5: rgba(192, 192, 192, 0.24);
+  --glass-shadow-outer: rgba(124, 124, 124, 0.18);
+  --glass-shadow-inner: rgba(172, 172, 172, 0.13);
+  --glass-sat: 100%;
+  --glass-bright: 1.03;
+  background:
+    radial-gradient(circle at 16% -8%, rgba(220, 220, 220, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 84% 20%, rgba(205, 205, 205, 0.2) 0%, transparent 46%),
+    linear-gradient(180deg, #f5f5f5 0%, #f0f0f0 100%);
+}
+
+/* ── LAYOUT ── */
+header {
+  margin: 1rem auto 0;
+  width: min(1120px, calc(100% - 2.5rem));
+  padding: 1rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  background:
+    linear-gradient(140deg, var(--glass-layer-1) 0%, var(--glass-layer-2) 46%, var(--glass-layer-3) 100%),
+    linear-gradient(165deg, var(--glass-layer-4) 0%, var(--glass-layer-5) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -8px 16px var(--glass-shadow-inner),
+    0 12px 24px var(--glass-shadow-outer);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+}
+header h1 {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+header span {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.container { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 2rem; }
+
+/* ── TABS ── */
+.tabs {
+  display: inline-flex;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  margin-bottom: 1.35rem;
+  padding: 0.32rem;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.07) 0%, rgba(176, 176, 176, 0.08) 44%, rgba(70, 70, 70, 0.12) 100%),
+    linear-gradient(165deg, rgba(92, 92, 92, 0.15) 0%, rgba(48, 48, 48, 0.12) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -8px 16px rgba(56, 56, 56, 0.12);
+}
+.tab {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  padding: 0.58rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s, background 0.2s;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.tab.active {
+  color: #141414;
+  background: linear-gradient(140deg, rgba(244, 244, 244, 0.95) 0%, rgba(186, 186, 186, 0.88) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 16px rgba(16, 16, 16, 0.2);
+}
+.tab:hover:not(.active) { color: var(--text); transform: translateY(-1px); }
+.panel {
+  display: none;
+  padding: 1rem;
+  border-radius: calc(var(--radius) + 4px);
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.05) 0%, rgba(176, 176, 176, 0.08) 46%, rgba(70, 70, 70, 0.14) 100%),
+    linear-gradient(170deg, rgba(92, 92, 92, 0.18) 0%, rgba(48, 48, 48, 0.14) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 16px 34px rgba(20, 20, 20, 0.24);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+.panel.active { display: block; }
+
+/* ── CONTROLS ── */
+.ctrl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 1rem; }
+.algo-btn {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  padding: 0.4rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--border2);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(48, 48, 48, 0.15));
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.algo-btn.active {
+  color: #141414;
+  border-color: rgba(210, 210, 210, 0.8);
+  background: linear-gradient(140deg, rgba(242, 242, 242, 0.95) 0%, rgba(178, 178, 178, 0.86) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 8px 18px rgba(16, 16, 16, 0.22);
+}
+.algo-btn:hover:not(.active) {
+  color: var(--text);
+  border-color: var(--border2);
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(48, 48, 48, 0.2));
+  transform: translateY(-1px);
+}
+.sl-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+.sl-row label { font-size: 0.66rem; color: var(--muted); min-width: 44px; font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.sl-row span { font-size: 0.72rem; color: var(--muted); min-width: 30px; }
+input[type=range] { appearance: none; -webkit-appearance: none; height: 3px; background: var(--border2); border-radius: 2px; outline: none; max-width: 140px; flex: 1; }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1px solid rgba(234, 247, 255, 0.6);
+  box-shadow: 0 0 0 4px rgba(230, 230, 230, 0.18);
+  cursor: pointer;
+}
+.stats { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.stat { font-size: 0.72rem; color: var(--muted); }
+.stat b { font-weight: 500; color: var(--text); }
+.act-row { display: flex; gap: 8px; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.btn {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  padding: 0.52rem 0.98rem;
+  border-radius: 999px;
+  border: 1px solid var(--border2);
+  background:
+    linear-gradient(138deg, rgba(255, 255, 255, 0.1) 0%, rgba(176, 176, 176, 0.1) 44%, rgba(70, 70, 70, 0.14) 100%),
+    linear-gradient(165deg, rgba(92, 92, 92, 0.16) 0%, rgba(48, 48, 48, 0.13) 100%);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px) saturate(120%);
+}
+.btn:hover {
+  border-color: rgba(206, 234, 253, 0.5);
+  transform: translateY(-1px);
+}
+.btn.primary {
+  color: #141414;
+  border-color: rgba(206, 206, 206, 0.74);
+  background:
+    linear-gradient(135deg, var(--glass-layer-1) 0%, var(--glass-layer-2) 38%, rgba(190, 190, 190, 0.54) 100%),
+    linear-gradient(145deg, rgba(232, 232, 232, 0.76) 0%, rgba(208, 208, 208, 0.68) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -7px 14px rgba(138, 138, 138, 0.2),
+    0 10px 20px rgba(52, 52, 52, 0.26);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+}
+.btn.primary:hover {
+  border-color: rgba(236, 236, 236, 0.92);
+  background:
+    linear-gradient(135deg, rgba(244, 244, 244, 0.95) 0%, rgba(198, 198, 198, 0.84) 100%);
+}
+.status-line { font-size: 0.72rem; color: var(--muted); min-height: 1rem; }
+
+/* ── SECTION LABEL ── */
+.section-label { font-size: 0.62rem; color: var(--dim); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.5rem; margin-top: 1.25rem; font-family: var(--mono); }
+
+/* ── SORT BARS ── */
+.bars-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 200px;
+  margin-bottom: 1rem;
+  background: linear-gradient(180deg, rgba(10, 23, 37, 0.76) 0%, rgba(15, 31, 47, 0.66) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 12px 0;
+}
+.bar { flex: 1; border-radius: 2px 2px 0 0; transition: background 0.05s; }
+
+/* ── RACE MODE ── */
+.race-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1rem; }
+.race-card {
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.05) 0%, rgba(176, 176, 176, 0.08) 46%, rgba(70, 70, 70, 0.14) 100%),
+    linear-gradient(170deg, rgba(92, 92, 92, 0.18) 0%, rgba(48, 48, 48, 0.14) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.race-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.race-name { font-size: 0.72rem; font-weight: 500; }
+.race-badge { font-size: 0.62rem; padding: 2px 7px; border-radius: 999px; background: rgba(58, 58, 58, 0.66); color: var(--muted); border: 1px solid var(--border); }
+.race-badge.winner { background: linear-gradient(140deg, rgba(244, 244, 244, 0.92) 0%, rgba(220, 220, 220, 0.83) 100%); color: #141414; border-color: rgba(214, 214, 214, 0.8); }
+.race-badge.running { background: linear-gradient(140deg, rgba(208, 208, 208, 0.95) 0%, rgba(160, 160, 160, 0.84) 100%); color: #141414; border-color: rgba(190, 190, 190, 0.72); }
+.race-bars { display: flex; align-items: flex-end; gap: 1px; height: 80px; }
+.race-bar { flex: 1; border-radius: 1px 1px 0 0; }
+.race-stats { font-size: 0.65rem; color: var(--muted); margin-top: 6px; }
+.race-stats b { color: var(--text); }
+
+/* ── PATH GRID ── */
+#pathGrid {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 1rem;
+  user-select: none;
+  cursor: crosshair;
+  background: linear-gradient(180deg, rgba(10, 23, 37, 0.76) 0%, rgba(15, 31, 47, 0.66) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+.cell { border-radius: 2px; transition: background 0.06s; }
+.path-legend { display: flex; gap: 1rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.65rem; color: var(--muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── TREE ── */
+#treeCanvas {
+  width: 100%;
+  height: 300px;
+  display: block;
+  margin-bottom: 1rem;
+  background: linear-gradient(180deg, rgba(10, 23, 37, 0.76) 0%, rgba(15, 31, 47, 0.66) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.order-display { font-size: 0.72rem; color: var(--muted); margin-top: 0.5rem; word-break: break-all; max-height: 3rem; overflow: hidden; }
+.order-display b { color: var(--accent-soft); }
+
+/* ── COMPLEXITY BADGE ── */
+.complexity { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.c-badge {
+  font-size: 0.65rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.1) 0%, rgba(176, 176, 176, 0.1) 46%, rgba(70, 70, 70, 0.14) 100%),
+    linear-gradient(165deg, rgba(92, 92, 92, 0.15) 0%, rgba(48, 48, 48, 0.12) 100%);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.c-badge b { color: var(--text); }
+
+body[data-theme='light'] .tab.active,
+body[data-theme='light'] .algo-btn.active,
+body[data-theme='light'] .btn.primary,
+body[data-theme='light'] .race-badge.winner,
+body[data-theme='light'] .race-badge.running {
+  color: #1a1a1a;
+}
+
+body[data-theme='light'] .bars-wrap,
+body[data-theme='light'] #pathGrid,
+body[data-theme='light'] #treeCanvas {
+  background: linear-gradient(180deg, rgba(236, 236, 236, 0.88) 0%, rgba(226, 226, 226, 0.8) 100%);
+}
+
+@media (max-width: 900px) {
+  header {
+    width: calc(100% - 1.4rem);
+    padding: 0.92rem 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    border-radius: 18px;
+  }
+
+  .container {
+    padding: 1rem 0.7rem 1.5rem;
+  }
+
+  .panel {
+    padding: 0.85rem;
+  }
+
+  .tabs {
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>algorithm visualizer</h1>
+  <span>sorting · pathfinding · tree traversal</span>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" data-tab="sort">sorting</button>
+    <button class="tab" data-tab="race">race mode</button>
+    <button class="tab" data-tab="path">pathfinding</button>
+    <button class="tab" data-tab="tree">tree traversal</button>
+  </div>
+
+  <!-- ══════════════ SORT ══════════════ -->
+  <div class="panel active" id="sort">
+    <div class="ctrl-row" id="sortAlgos">
+      <button class="algo-btn active" data-algo="bubble">bubble</button>
+      <button class="algo-btn" data-algo="selection">selection</button>
+      <button class="algo-btn" data-algo="insertion">insertion</button>
+      <button class="algo-btn" data-algo="merge">merge</button>
+      <button class="algo-btn" data-algo="quick">quick</button>
+    </div>
+    <div id="sortComplexity" class="complexity"></div>
+    <div class="sl-row">
+      <label>speed</label>
+      <input type="range" min="1" max="5" value="3" id="sortSpeed">
+      <span id="sortSpeedLbl">3/5</span>
+      <label style="margin-left:10px">n =</label>
+      <input type="range" min="10" max="80" step="5" value="40" id="sortSize">
+      <span id="sortSizeLbl">40</span>
+    </div>
+    <div class="bars-wrap" id="barsWrap"></div>
+    <div class="stats">
+      <div class="stat">comparisons <b id="sCmp">0</b></div>
+      <div class="stat">swaps <b id="sSwp">0</b></div>
+      <div class="stat">time <b id="sTime">—</b></div>
+    </div>
+    <div class="act-row">
+      <button class="btn primary" id="sortRun">run</button>
+      <button class="btn" id="sortShuffle">shuffle</button>
+      <button class="btn" id="sortReset">reset</button>
+    </div>
+    <div class="status-line" id="sortStatus">ready</div>
+  </div>
+
+  <!-- ══════════════ RACE MODE ══════════════ -->
+  <div class="panel" id="race">
+    <div class="section-label">select algorithms to race</div>
+    <div class="ctrl-row" id="raceAlgoPicker">
+      <button class="algo-btn active" data-algo="bubble">bubble</button>
+      <button class="algo-btn active" data-algo="selection">selection</button>
+      <button class="algo-btn active" data-algo="insertion">insertion</button>
+      <button class="algo-btn active" data-algo="merge">merge</button>
+      <button class="algo-btn active" data-algo="quick">quick</button>
+    </div>
+    <div class="sl-row">
+      <label>n =</label>
+      <input type="range" min="20" max="120" step="10" value="60" id="raceSize">
+      <span id="raceSizeLbl">60</span>
+    </div>
+    <div class="race-grid" id="raceGrid"></div>
+    <div class="act-row">
+      <button class="btn primary" id="raceRun">start race</button>
+      <button class="btn" id="raceReset">reset</button>
+    </div>
+    <div class="status-line" id="raceStatus">select algorithms and hit start</div>
+  </div>
+
+  <!-- ══════════════ PATHFINDING ══════════════ -->
+  <div class="panel" id="path">
+    <div class="ctrl-row" id="pathAlgos">
+      <button class="algo-btn active" data-algo="bfs">bfs</button>
+      <button class="algo-btn" data-algo="dfs">dfs</button>
+      <button class="algo-btn" data-algo="dijkstra">dijkstra</button>
+      <button class="algo-btn" data-algo="astar">a*</button>
+    </div>
+    <div id="pathComplexity" class="complexity"></div>
+    <div class="path-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>start</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>end</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2f2f2f"></div>wall</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#595959"></div>visited</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--accent-soft)"></div>path</div>
+    </div>
+    <div class="act-row">
+      <button class="btn primary" id="pathRun">run</button>
+      <button class="btn" id="pathMaze">generate maze</button>
+      <button class="btn" id="pathClearWalls">clear walls</button>
+      <button class="btn" id="pathReset">reset all</button>
+    </div>
+    <div style="font-size:0.65rem;color:var(--dim);margin-bottom:0.75rem">click or drag to draw/erase walls</div>
+    <div id="pathGrid"></div>
+    <div class="stats">
+      <div class="stat">visited <b id="pVisited">0</b></div>
+      <div class="stat">path length <b id="pLen">—</b></div>
+      <div class="stat">time <b id="pTime">—</b></div>
+    </div>
+    <div class="status-line" id="pathStatus">generate a maze or draw walls, then run</div>
+  </div>
+
+  <!-- ══════════════ TREE ══════════════ -->
+  <div class="panel" id="tree">
+    <div class="ctrl-row" id="treeAlgos">
+      <button class="algo-btn active" data-algo="inorder">in-order</button>
+      <button class="algo-btn" data-algo="preorder">pre-order</button>
+      <button class="algo-btn" data-algo="postorder">post-order</button>
+      <button class="algo-btn" data-algo="bfs">bfs (level)</button>
+    </div>
+    <div id="treeComplexity" class="complexity"></div>
+    <div class="sl-row">
+      <label>speed</label>
+      <input type="range" min="1" max="5" value="3" id="treeSpeed">
+      <span id="treeSpeedLbl">3/5</span>
+    </div>
+    <div class="act-row">
+      <button class="btn primary" id="treeRun">run</button>
+      <button class="btn" id="treeNew">new tree</button>
+    </div>
+    <canvas id="treeCanvas"></canvas>
+    <div class="stats">
+      <div class="stat">visited <b id="tVisited">0</b></div>
+      <div class="stat">time <b id="tTime">—</b></div>
+    </div>
+    <div class="order-display" id="orderDisplay"></div>
+    <div class="status-line" id="treeStatus">ready</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// COMPLEXITY INFO
+// ══════════════════════════════════════
+const SORT_COMPLEXITY = {
+  bubble:    { time: 'O(n²)', best: 'O(n)', space: 'O(1)' },
+  selection: { time: 'O(n²)', best: 'O(n²)', space: 'O(1)' },
+  insertion: { time: 'O(n²)', best: 'O(n)', space: 'O(1)' },
+  merge:     { time: 'O(n log n)', best: 'O(n log n)', space: 'O(n)' },
+  quick:     { time: 'O(n²)', best: 'O(n log n)', space: 'O(log n)' },
+};
+const PATH_COMPLEXITY = {
+  bfs:      { time: 'O(V+E)', space: 'O(V)', note: 'shortest path (unweighted)' },
+  dfs:      { time: 'O(V+E)', space: 'O(V)', note: 'not guaranteed shortest' },
+  dijkstra: { time: 'O(E log V)', space: 'O(V)', note: 'shortest path (weighted)' },
+  astar:    { time: 'O(E log V)', space: 'O(V)', note: 'heuristic-guided, optimal' },
+};
+const TREE_COMPLEXITY = {
+  inorder:   { time: 'O(n)', space: 'O(h)', note: 'yields sorted order in BST' },
+  preorder:  { time: 'O(n)', space: 'O(h)', note: 'useful for tree copying' },
+  postorder: { time: 'O(n)', space: 'O(h)', note: 'useful for deletion' },
+  bfs:       { time: 'O(n)', space: 'O(n)', note: 'level-by-level exploration' },
+};
+
+function renderComplexity(id, info) {
+  const el = document.getElementById(id);
+  if (!el || !info) return;
+  el.innerHTML = `
+    <span class="c-badge">avg <b>${info.time}</b></span>
+    ${info.best ? `<span class="c-badge">best <b>${info.best}</b></span>` : ''}
+    <span class="c-badge">space <b>${info.space}</b></span>
+    ${info.note ? `<span class="c-badge" style="color:var(--muted)">${info.note}</span>` : ''}
+  `;
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'tree') setTimeout(drawTree, 50);
+    if (t.dataset.tab === 'race') initRace();
+  });
+});
+
+// ══════════════════════════════════════
+// SHARED UTILS
+// ══════════════════════════════════════
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function applyEmbeddedTheme(themeName) {
+  document.body.dataset.theme = themeName === 'light' ? 'light' : 'dark';
+}
+
+function syncThemeWithParent() {
+  let nextTheme = 'dark';
+
+  try {
+    if (window.parent && window.parent !== window) {
+      const parentTheme = window.parent.document.body?.dataset?.theme;
+      if (parentTheme === 'light' || parentTheme === 'dark') nextTheme = parentTheme;
+
+      const observer = new MutationObserver(() => {
+        const updated = window.parent.document.body?.dataset?.theme;
+        applyEmbeddedTheme(updated === 'light' ? 'light' : 'dark');
+      });
+
+      if (window.parent.document.body) {
+        observer.observe(window.parent.document.body, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      }
+    }
+  } catch (_err) {
+    // Keeps standalone usage safe if parent access fails.
+  }
+
+  applyEmbeddedTheme(nextTheme);
+}
+
+syncThemeWithParent();
+
+// ══════════════════════════════════════
+// SORTING
+// ══════════════════════════════════════
+const SC = {
+  default: '#4b4b4b',
+  compare: '#ececec',
+  swap:    '#8a8a8a',
+  sorted:  '#d0d0d0',
+  pivot:   '#bababa',
+  active:  '#bdbdbd',
+};
+
+let sArr = [], sN = 40, sRunning = false, sCancelled = false;
+let sCmp = 0, sSwp = 0, sStart = 0, sAlgo = 'bubble';
+
+const barsWrap = document.getElementById('barsWrap');
+
+function sDelay() { return [200, 80, 30, 10, 2][parseInt(document.getElementById('sortSpeed').value) - 1]; }
+function genArr(n) { return Array.from({ length: n }, (_, i) => Math.round((i + 1) * 180 / n)); }
+function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+function renderBars(h = {}) {
+  barsWrap.querySelectorAll('.bar').forEach((b, i) => {
+    b.style.height = (sArr[i] / 180 * 176 + 4) + 'px';
+    b.style.background = h[i] || SC.default;
+  });
+}
+function initBars() {
+  barsWrap.innerHTML = '';
+  sArr.forEach(() => { const b = document.createElement('div'); b.className = 'bar'; barsWrap.appendChild(b); });
+  renderBars();
+}
+function markSorted(...idx) {
+  const bars = barsWrap.querySelectorAll('.bar');
+  idx.forEach(i => { if (bars[i]) bars[i].style.background = SC.sorted; });
+}
+function updateSStats() {
+  document.getElementById('sCmp').textContent = sCmp;
+  document.getElementById('sSwp').textContent = sSwp;
+  if (sStart) document.getElementById('sTime').textContent = ((Date.now() - sStart) / 1000).toFixed(2) + 's';
+}
+
+async function bubbleSort(arr, cb, cancelled) {
+  const n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < n - i - 1; j++) {
+      if (cancelled()) return;
+      await cb('compare', j, j + 1);
+      if (arr[j] > arr[j + 1]) { [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]]; await cb('swap', j, j + 1); }
+    }
+    await cb('sorted', n - 1 - i);
+  }
+  await cb('sorted', 0);
+}
+async function selectionSort(arr, cb, cancelled) {
+  const n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    if (cancelled()) return;
+    let m = i;
+    for (let j = i + 1; j < n; j++) {
+      if (cancelled()) return;
+      await cb('compare', m, j);
+      if (arr[j] < arr[m]) m = j;
+    }
+    if (m !== i) { [arr[i], arr[m]] = [arr[m], arr[i]]; await cb('swap', i, m); }
+    await cb('sorted', i);
+  }
+  await cb('sorted', n - 1);
+}
+async function insertionSort(arr, cb, cancelled) {
+  const n = arr.length;
+  await cb('sorted', 0);
+  for (let i = 1; i < n; i++) {
+    if (cancelled()) return;
+    let key = arr[i], j = i - 1;
+    await cb('pivot', i);
+    while (j >= 0 && arr[j] > key) {
+      if (cancelled()) return;
+      arr[j + 1] = arr[j];
+      await cb('compare', j, j + 1);
+      j--;
+    }
+    arr[j + 1] = key;
+    for (let k = 0; k <= i; k++) await cb('sorted', k);
+  }
+}
+async function mergeSort(arr, cb, cancelled) {
+  async function merge(l, m, r) {
+    const L = arr.slice(l, m + 1), R = arr.slice(m + 1, r + 1);
+    let i = 0, j = 0, k = l;
+    while (i < L.length && j < R.length) {
+      if (cancelled()) return;
+      await cb('compare', k, m + 1 + j);
+      if (L[i] <= R[j]) arr[k++] = L[i++]; else { arr[k++] = R[j++]; await cb('swap', k - 1, k); }
+    }
+    while (i < L.length) arr[k++] = L[i++];
+    while (j < R.length) arr[k++] = R[j++];
+    for (let x = l; x <= r; x++) await cb('sorted', x);
+  }
+  async function ms(l, r) {
+    if (cancelled() || l >= r) return;
+    const m = Math.floor((l + r) / 2);
+    await ms(l, m); await ms(m + 1, r); await merge(l, m, r);
+  }
+  await ms(0, arr.length - 1);
+}
+async function quickSort(arr, cb, cancelled) {
+  async function partition(l, r) {
+    const pivot = arr[r]; let i = l - 1;
+    await cb('pivot', r);
+    for (let j = l; j < r; j++) {
+      if (cancelled()) return i;
+      await cb('compare', j, r);
+      if (arr[j] < pivot) { i++; [arr[i], arr[j]] = [arr[j], arr[i]]; await cb('swap', i, j); }
+    }
+    [arr[i + 1], arr[r]] = [arr[r], arr[i + 1]];
+    await cb('sorted', i + 1);
+    return i + 1;
+  }
+  async function qs(l, r) {
+    if (cancelled() || l >= r) return;
+    const p = await partition(l, r);
+    await qs(l, p - 1); await qs(p + 1, r);
+  }
+  await qs(0, arr.length - 1);
+  if (!cancelled()) for (let i = 0; i < arr.length; i++) await cb('sorted', i);
+}
+
+const SORT_FNS = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort };
+
+// Main sort panel
+async function runSort() {
+  if (sRunning) return;
+  sRunning = true; sCancelled = false; sCmp = 0; sSwp = 0; sStart = Date.now();
+  document.getElementById('sortRun').textContent = 'stop';
+  document.getElementById('sortStatus').textContent = sAlgo + ' sort running…';
+
+  await SORT_FNS[sAlgo](sArr, async (type, a, b) => {
+    if (sCancelled) return;
+    sCmp += (type === 'compare') ? 1 : 0;
+    sSwp += (type === 'swap') ? 1 : 0;
+    const h = {};
+    if (type === 'compare') { h[a] = SC.compare; if (b !== undefined) h[b] = SC.compare; }
+    else if (type === 'swap') { h[a] = SC.swap; if (b !== undefined) h[b] = SC.swap; }
+    else if (type === 'pivot') { h[a] = SC.pivot; }
+    else if (type === 'sorted') { markSorted(a); updateSStats(); return; }
+    renderBars(h); updateSStats();
+    await sleep(sDelay());
+  }, () => sCancelled);
+
+  if (!sCancelled) document.getElementById('sortStatus').textContent = 'done — ' + sCmp + ' comparisons, ' + sSwp + ' swaps';
+  sRunning = false;
+  document.getElementById('sortRun').textContent = 'run';
+}
+
+function stopSort() { sCancelled = true; sRunning = false; document.getElementById('sortRun').textContent = 'run'; document.getElementById('sortStatus').textContent = 'stopped'; }
+
+document.getElementById('sortRun').addEventListener('click', () => sRunning ? stopSort() : runSort());
+document.getElementById('sortShuffle').addEventListener('click', () => {
+  if (sRunning) stopSort();
+  setTimeout(() => { shuffleArr(sArr); initBars(); sCmp = 0; sSwp = 0; document.getElementById('sCmp').textContent = 0; document.getElementById('sSwp').textContent = 0; document.getElementById('sTime').textContent = '—'; document.getElementById('sortStatus').textContent = 'shuffled'; }, sRunning ? 120 : 0);
+});
+document.getElementById('sortReset').addEventListener('click', () => {
+  if (sRunning) stopSort();
+  setTimeout(() => { sArr = genArr(sN); shuffleArr(sArr); initBars(); sCmp = 0; sSwp = 0; document.getElementById('sCmp').textContent = 0; document.getElementById('sSwp').textContent = 0; document.getElementById('sTime').textContent = '—'; document.getElementById('sortStatus').textContent = 'reset'; }, sRunning ? 120 : 0);
+});
+document.getElementById('sortAlgos').addEventListener('click', e => {
+  const b = e.target.closest('.algo-btn'); if (!b) return;
+  if (b.dataset.algo === sAlgo) return;
+  const wasRunning = sRunning;
+  if (wasRunning) stopSort();
+  document.querySelectorAll('#sortAlgos .algo-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); sAlgo = b.dataset.algo;
+  renderComplexity('sortComplexity', SORT_COMPLEXITY[sAlgo]);
+
+  setTimeout(() => {
+    sArr = genArr(sN);
+    shuffleArr(sArr);
+    initBars();
+    sCmp = 0;
+    sSwp = 0;
+    sStart = 0;
+    document.getElementById('sCmp').textContent = 0;
+    document.getElementById('sSwp').textContent = 0;
+    document.getElementById('sTime').textContent = '—';
+    document.getElementById('sortStatus').textContent = sAlgo + ' selected — reset';
+  }, wasRunning ? 120 : 0);
+});
+document.getElementById('sortSpeed').addEventListener('input', () => document.getElementById('sortSpeedLbl').textContent = document.getElementById('sortSpeed').value + '/5');
+document.getElementById('sortSize').addEventListener('input', () => {
+  if (sRunning) return;
+  sN = parseInt(document.getElementById('sortSize').value);
+  document.getElementById('sortSizeLbl').textContent = sN;
+  sArr = genArr(sN); shuffleArr(sArr); initBars();
+  document.getElementById('sCmp').textContent = 0; document.getElementById('sSwp').textContent = 0; document.getElementById('sTime').textContent = '—';
+});
+
+sArr = genArr(sN); shuffleArr(sArr); initBars();
+renderComplexity('sortComplexity', SORT_COMPLEXITY['bubble']);
+
+// ══════════════════════════════════════
+// RACE MODE
+// ══════════════════════════════════════
+let raceN = 60;
+let raceSelected = new Set(['bubble', 'selection', 'insertion', 'merge', 'quick']);
+let raceRunning = false, raceCancelled = false;
+let raceStates = {};
+
+const RACE_COLORS = {
+  bubble: '#bdbdbd',
+  selection: '#d0d0d0',
+  insertion: '#bababa',
+  merge: '#ececec',
+  quick: '#8a8a8a',
+};
+
+function initRace() {
+  raceN = parseInt(document.getElementById('raceSize').value);
+  const grid = document.getElementById('raceGrid');
+  grid.innerHTML = '';
+  raceStates = {};
+  const baseArr = genArr(raceN);
+  shuffleArr(baseArr);
+
+  raceSelected.forEach(algo => {
+    const arr = [...baseArr];
+    raceStates[algo] = { arr, cmp: 0, swp: 0, done: false, time: null, rank: null };
+    const card = document.createElement('div');
+    card.className = 'race-card';
+    card.id = 'race-card-' + algo;
+    card.innerHTML = `
+      <div class="race-card-header">
+        <span class="race-name" style="color:${RACE_COLORS[algo]}">${algo}</span>
+        <span class="race-badge" id="race-badge-${algo}">ready</span>
+      </div>
+      <div class="race-bars" id="race-bars-${algo}"></div>
+      <div class="race-stats" id="race-stats-${algo}">cmp <b>0</b> · swaps <b>0</b></div>
+    `;
+    grid.appendChild(card);
+    renderRaceBars(algo);
+  });
+}
+
+function renderRaceBars(algo) {
+  const wrap = document.getElementById('race-bars-' + algo);
+  if (!wrap) return;
+  const state = raceStates[algo];
+  const arr = state.arr;
+  const color = RACE_COLORS[algo];
+  wrap.innerHTML = '';
+  arr.forEach(v => {
+    const b = document.createElement('div');
+    b.className = 'race-bar';
+    b.style.height = (v / 180 * 72 + 2) + 'px';
+    b.style.background = state.done ? '#d0d0d0' : color + '99';
+    wrap.appendChild(b);
+  });
+}
+
+function updateRaceStats(algo) {
+  const s = document.getElementById('race-stats-' + algo);
+  const state = raceStates[algo];
+  if (s) s.innerHTML = `cmp <b>${state.cmp}</b> · swaps <b>${state.swp}</b>${state.time ? ' · <b>' + state.time + 's</b>' : ''}`;
+}
+
+let raceStart = 0;
+let finishOrder = [];
+
+async function runRace() {
+  if (raceRunning) return;
+  raceRunning = true; raceCancelled = false; finishOrder = [];
+  raceStart = Date.now();
+  document.getElementById('raceStatus').textContent = 'racing…';
+  document.getElementById('raceRun').textContent = 'running…';
+
+  Object.keys(raceStates).forEach(algo => {
+    const badge = document.getElementById('race-badge-' + algo);
+    if (badge) { badge.className = 'race-badge running'; badge.textContent = 'running'; }
+  });
+
+  const RACE_DELAY = 8;
+
+  const promises = Array.from(raceSelected).map(algo => {
+    const state = raceStates[algo];
+    const arr = state.arr;
+    return SORT_FNS[algo](arr, async (type, a, b) => {
+      if (raceCancelled) return;
+      if (type === 'compare') state.cmp++;
+      else if (type === 'swap') state.swp++;
+      renderRaceBars(algo);
+      updateRaceStats(algo);
+      await sleep(RACE_DELAY);
+    }, () => raceCancelled).then(() => {
+      if (raceCancelled) return;
+      state.done = true;
+      state.time = ((Date.now() - raceStart) / 1000).toFixed(2);
+      finishOrder.push(algo);
+      const rank = finishOrder.length;
+      const badge = document.getElementById('race-badge-' + algo);
+      if (badge) {
+        badge.className = rank === 1 ? 'race-badge winner' : 'race-badge';
+        badge.textContent = rank === 1 ? '1st 🏆' : rank + (rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th');
+      }
+      renderRaceBars(algo);
+      updateRaceStats(algo);
+    });
+  });
+
+  await Promise.all(promises);
+  if (raceCancelled) return;
+  raceRunning = false;
+  document.getElementById('raceRun').textContent = 'start race';
+  document.getElementById('raceStatus').textContent = 'race done! winner: ' + finishOrder[0] + ' (' + raceStates[finishOrder[0]].time + 's)';
+}
+
+document.getElementById('raceRun').addEventListener('click', () => { if (!raceRunning) runRace(); });
+document.getElementById('raceReset').addEventListener('click', () => {
+  raceCancelled = true; raceRunning = false;
+  document.getElementById('raceRun').textContent = 'start race';
+  setTimeout(() => { initRace(); document.getElementById('raceStatus').textContent = 'reset — ready to race'; }, 50);
+});
+document.getElementById('raceSize').addEventListener('input', () => {
+  raceN = parseInt(document.getElementById('raceSize').value);
+  document.getElementById('raceSizeLbl').textContent = raceN;
+  if (!raceRunning) initRace();
+});
+document.getElementById('raceAlgoPicker').addEventListener('click', e => {
+  const b = e.target.closest('.algo-btn'); if (!b || raceRunning) return;
+  const algo = b.dataset.algo;
+  if (raceSelected.has(algo)) { if (raceSelected.size > 2) { raceSelected.delete(algo); b.classList.remove('active'); } }
+  else { raceSelected.add(algo); b.classList.add('active'); }
+  initRace();
+});
+
+// ══════════════════════════════════════
+// PATHFINDING
+// ══════════════════════════════════════
+const ROWS = 19, COLS = 35;
+const EMPTY = 0, WALL = 1, START = 2, END = 3, VISITED = 4, PATH = 5;
+const PC = {
+  [EMPTY]:   '#101010',
+  [WALL]:    '#2f2f2f',
+  [START]:   '#d0d0d0',
+  [END]:     '#8a8a8a',
+  [VISITED]: '#595959',
+  [PATH]:    '#ececec',
+};
+
+let pgrid = [], pRunning = false, pAlgo = 'bfs', mouseDown = false, painting = true;
+
+function mkGrid() {
+  pgrid = Array.from({ length: ROWS }, () => Array(COLS).fill(EMPTY));
+  pgrid[Math.floor(ROWS / 2)][1] = START;
+  pgrid[Math.floor(ROWS / 2)][COLS - 2] = END;
+}
+
+function buildPathGrid() {
+  const g = document.getElementById('pathGrid');
+  g.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+  g.innerHTML = '';
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.height = '20px';
+    cell.dataset.r = r; cell.dataset.c = c;
+    cell.style.background = PC[pgrid[r][c]];
+    g.appendChild(cell);
+  }
+}
+
+function renderPathGrid() {
+  const cells = document.querySelectorAll('#pathGrid .cell');
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    cells[r * COLS + c].style.background = PC[pgrid[r][c]];
+}
+
+function paintCell(r, c) {
+  if (pgrid[r][c] === START || pgrid[r][c] === END) return;
+  pgrid[r][c] = painting ? WALL : EMPTY;
+  const cells = document.querySelectorAll('#pathGrid .cell');
+  cells[r * COLS + c].style.background = PC[pgrid[r][c]];
+}
+
+function clearVisited() {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    if (pgrid[r][c] === VISITED || pgrid[r][c] === PATH) pgrid[r][c] = EMPTY;
+  renderPathGrid();
+}
+
+// Recursive backtracking maze
+function generateMaze() {
+  if (pRunning) return;
+  pgrid = Array.from({ length: ROWS }, () => Array(COLS).fill(WALL));
+  // Carve with recursive backtracker on odd cells
+  const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  function carve(r, c) {
+    visited[r][c] = true;
+    pgrid[r][c] = EMPTY;
+    const dirs = [[-2, 0], [2, 0], [0, -2], [0, 2]].sort(() => Math.random() - 0.5);
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && !visited[nr][nc]) {
+        pgrid[r + dr / 2][c + dc / 2] = EMPTY;
+        carve(nr, nc);
+      }
+    }
+  }
+  carve(1, 1);
+  // Ensure start and end are clear
+  const sr = Math.floor(ROWS / 2) % 2 === 0 ? Math.floor(ROWS / 2) - 1 : Math.floor(ROWS / 2);
+  const sc = 1;
+  const er = sr;
+  const ec = COLS - 2;
+  pgrid[sr][sc] = START;
+  pgrid[er][ec] = END;
+  // carve a path to ensure end is reachable
+  pgrid[er][ec - 1] = EMPTY;
+  renderPathGrid();
+  document.getElementById('pathStatus').textContent = 'maze generated — run a pathfinding algorithm';
+}
+
+const pathGrid = document.getElementById('pathGrid');
+pathGrid.addEventListener('mousedown', e => {
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  mouseDown = true;
+  const r = +cell.dataset.r, c = +cell.dataset.c;
+  painting = pgrid[r][c] !== WALL;
+  paintCell(r, c);
+});
+pathGrid.addEventListener('mouseover', e => {
+  if (!mouseDown) return;
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  paintCell(+cell.dataset.r, +cell.dataset.c);
+});
+document.addEventListener('mouseup', () => mouseDown = false);
+
+async function runPath() {
+  if (pRunning) return;
+  pRunning = true; clearVisited();
+  const t0 = Date.now();
+  let sr, sc, er, ec;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (pgrid[r][c] === START) { sr = r; sc = c; }
+    if (pgrid[r][c] === END) { er = r; ec = c; }
+  }
+  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const cells = document.querySelectorAll('#pathGrid .cell');
+  let visited = 0; let pathLen = '—';
+  document.getElementById('pVisited').textContent = 0;
+  document.getElementById('pLen').textContent = '—';
+  document.getElementById('pTime').textContent = '—';
+
+  function colorCell(r, c, type) {
+    pgrid[r][c] = type;
+    cells[r * COLS + c].style.background = PC[type];
+  }
+
+  async function tracePath(prev, er, ec) {
+    let cur = `${er},${ec}`, path = [];
+    while (cur) { path.push(cur); cur = prev[cur]; }
+    path.reverse();
+    for (const p of path) {
+      const [r, c] = p.split(',').map(Number);
+      if (pgrid[r][c] !== START && pgrid[r][c] !== END) colorCell(r, c, PATH);
+      await sleep(18);
+    }
+    return path.length;
+  }
+
+  const VISIT_DELAY = 8;
+
+  if (pAlgo === 'bfs') {
+    document.getElementById('pathStatus').textContent = 'bfs — exploring layer by layer';
+    const q = [[sr, sc]], prev = {}; prev[`${sr},${sc}`] = null;
+    while (q.length) {
+      const [r, c] = q.shift();
+      if (r === er && c === ec) { pathLen = await tracePath(prev, er, ec); break; }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc, key = `${nr},${nc}`;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && pgrid[nr][nc] !== WALL && pgrid[nr][nc] !== START && !(key in prev)) {
+          prev[key] = `${r},${c}`; q.push([nr, nc]);
+          if (pgrid[nr][nc] !== END) colorCell(nr, nc, VISITED);
+          visited++; document.getElementById('pVisited').textContent = visited; await sleep(VISIT_DELAY);
+        }
+      }
+    }
+  } else if (pAlgo === 'dfs') {
+    document.getElementById('pathStatus').textContent = 'dfs — diving deep before backtracking';
+    const stack = [[sr, sc]], prev = {}; prev[`${sr},${sc}`] = null;
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      if (r === er && c === ec) { pathLen = await tracePath(prev, er, ec); break; }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc, key = `${nr},${nc}`;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && pgrid[nr][nc] !== WALL && pgrid[nr][nc] !== START && !(key in prev)) {
+          prev[key] = `${r},${c}`; stack.push([nr, nc]);
+          if (pgrid[nr][nc] !== END) colorCell(nr, nc, VISITED);
+          visited++; document.getElementById('pVisited').textContent = visited; await sleep(VISIT_DELAY);
+        }
+      }
+    }
+  } else if (pAlgo === 'dijkstra') {
+    document.getElementById('pathStatus').textContent = 'dijkstra — finding shortest weighted path';
+    const dist = {}, prev = {}, pq = [[0, sr, sc]]; dist[`${sr},${sc}`] = 0;
+    while (pq.length) {
+      pq.sort((a, b) => a[0] - b[0]);
+      const [d, r, c] = pq.shift();
+      if (r === er && c === ec) { pathLen = await tracePath(prev, er, ec); break; }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc, key = `${nr},${nc}`;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && pgrid[nr][nc] !== WALL && pgrid[nr][nc] !== START) {
+          const nd = d + 1;
+          if (dist[key] === undefined || nd < dist[key]) {
+            dist[key] = nd; prev[key] = `${r},${c}`; pq.push([nd, nr, nc]);
+            if (pgrid[nr][nc] !== END) colorCell(nr, nc, VISITED);
+            visited++; document.getElementById('pVisited').textContent = visited; await sleep(VISIT_DELAY);
+          }
+        }
+      }
+    }
+  } else if (pAlgo === 'astar') {
+    document.getElementById('pathStatus').textContent = 'a* — heuristic-guided optimal search';
+    const h = (r, c) => Math.abs(r - er) + Math.abs(c - ec);
+    const g = { [`${sr},${sc}`]: 0 }, prev = {}, open = [[h(sr, sc), sr, sc]];
+    while (open.length) {
+      open.sort((a, b) => a[0] - b[0]);
+      const [, r, c] = open.shift();
+      if (r === er && c === ec) { pathLen = await tracePath(prev, er, ec); break; }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc, key = `${nr},${nc}`;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && pgrid[nr][nc] !== WALL && pgrid[nr][nc] !== START) {
+          const ng = g[`${r},${c}`] + 1;
+          if (g[key] === undefined || ng < g[key]) {
+            g[key] = ng; prev[key] = `${r},${c}`; open.push([ng + h(nr, nc), nr, nc]);
+            if (pgrid[nr][nc] !== END) colorCell(nr, nc, VISITED);
+            visited++; document.getElementById('pVisited').textContent = visited; await sleep(VISIT_DELAY);
+          }
+        }
+      }
+    }
+  }
+
+  document.getElementById('pLen').textContent = pathLen;
+  document.getElementById('pTime').textContent = ((Date.now() - t0) / 1000).toFixed(2) + 's';
+  document.getElementById('pathStatus').textContent = pathLen === '—' ? 'no path found' : 'done — path length ' + pathLen;
+  pRunning = false;
+}
+
+document.getElementById('pathRun').addEventListener('click', runPath);
+document.getElementById('pathMaze').addEventListener('click', generateMaze);
+document.getElementById('pathClearWalls').addEventListener('click', () => {
+  if (pRunning) return;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (pgrid[r][c] === WALL || pgrid[r][c] === VISITED || pgrid[r][c] === PATH) pgrid[r][c] = EMPTY;
+  renderPathGrid(); document.getElementById('pathStatus').textContent = 'walls cleared';
+});
+document.getElementById('pathReset').addEventListener('click', () => { if (pRunning) return; mkGrid(); buildPathGrid(); document.getElementById('pVisited').textContent = 0; document.getElementById('pLen').textContent = '—'; document.getElementById('pTime').textContent = '—'; document.getElementById('pathStatus').textContent = 'reset'; });
+document.getElementById('pathAlgos').addEventListener('click', e => {
+  const b = e.target.closest('.algo-btn'); if (!b) return;
+  document.querySelectorAll('#pathAlgos .algo-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); pAlgo = b.dataset.algo;
+  renderComplexity('pathComplexity', PATH_COMPLEXITY[pAlgo]);
+});
+
+mkGrid(); buildPathGrid();
+renderComplexity('pathComplexity', PATH_COMPLEXITY['bfs']);
+
+// ══════════════════════════════════════
+// TREE TRAVERSAL
+// ══════════════════════════════════════
+let treeRoot = null, tAlgo = 'inorder', tRunning = false;
+const canvas = document.getElementById('treeCanvas');
+const ctx = canvas.getContext('2d');
+
+function mkNode(val) { return { val, left: null, right: null, x: 0, y: 0 }; }
+function insertBST(root, val) {
+  if (!root) return mkNode(val);
+  if (val < root.val) root.left = insertBST(root.left, val);
+  else if (val > root.val) root.right = insertBST(root.right, val);
+  return root;
+}
+function genTree(vals) {
+  let r = null;
+  vals.forEach(v => r = insertBST(r, v));
+  return r;
+}
+function layoutTree(node, l, r, depth) {
+  if (!node) return;
+  node.x = (l + r) / 2; node.y = depth * 52 + 30;
+  layoutTree(node.left, l, (l + r) / 2, depth + 1);
+  layoutTree(node.right, (l + r) / 2, r, depth + 1);
+}
+function drawTree(highlight = {}) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = canvas.offsetHeight * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+  const W = canvas.offsetWidth;
+  layoutTree(treeRoot, 0, W, 0);
+
+  function drawEdges(node) {
+    if (!node) return;
+    ctx.strokeStyle = '#5b5b5b'; ctx.lineWidth = 1;
+    if (node.left) { ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(node.left.x, node.left.y); ctx.stroke(); }
+    if (node.right) { ctx.beginPath(); ctx.moveTo(node.x, node.y); ctx.lineTo(node.right.x, node.right.y); ctx.stroke(); }
+    drawEdges(node.left); drawEdges(node.right);
+  }
+  drawEdges(treeRoot);
+
+  function drawNodes(node) {
+    if (!node) return;
+    const h = highlight[node.val];
+    ctx.beginPath(); ctx.arc(node.x, node.y, 17, 0, Math.PI * 2);
+    ctx.fillStyle = h === 'current' ? '#ececec' : h === 'visited' ? '#d0d0d0' : h === 'queued' ? '#bababa' : '#1b1b1b';
+    ctx.fill();
+    ctx.strokeStyle = h ? 'transparent' : '#7a7a7a'; ctx.lineWidth = 0.5; ctx.stroke();
+    ctx.fillStyle = h ? '#141414' : '#f0f0f0';
+    ctx.font = '600 11px Space Mono, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(node.val, node.x, node.y);
+    drawNodes(node.left); drawNodes(node.right);
+  }
+  drawNodes(treeRoot);
+}
+
+function tDelay() { return [400, 250, 150, 80, 30][parseInt(document.getElementById('treeSpeed').value) - 1]; }
+
+async function runTreeTraversal() {
+  if (tRunning) return; tRunning = true;
+  const highlight = {}; let visitedCount = 0; const order = [];
+  const t0 = Date.now();
+  document.getElementById('tVisited').textContent = 0;
+  document.getElementById('orderDisplay').innerHTML = '';
+
+  async function visit(node) {
+    highlight[node.val] = 'current'; drawTree(highlight); order.push(node.val);
+    visitedCount++; document.getElementById('tVisited').textContent = visitedCount;
+    document.getElementById('orderDisplay').innerHTML = order.map((v, i) => `<b>${v}</b>${i < order.length - 1 ? ' → ' : ''}`).join('');
+    await sleep(tDelay()); highlight[node.val] = 'visited';
+  }
+
+  if (tAlgo === 'inorder') {
+    document.getElementById('treeStatus').textContent = 'in-order: left → root → right';
+    async function inorder(n) { if (!n) return; await inorder(n.left); await visit(n); await inorder(n.right); }
+    await inorder(treeRoot);
+  } else if (tAlgo === 'preorder') {
+    document.getElementById('treeStatus').textContent = 'pre-order: root → left → right';
+    async function preorder(n) { if (!n) return; await visit(n); await preorder(n.left); await preorder(n.right); }
+    await preorder(treeRoot);
+  } else if (tAlgo === 'postorder') {
+    document.getElementById('treeStatus').textContent = 'post-order: left → right → root';
+    async function postorder(n) { if (!n) return; await postorder(n.left); await postorder(n.right); await visit(n); }
+    await postorder(treeRoot);
+  } else {
+    document.getElementById('treeStatus').textContent = 'bfs: level by level';
+    const q = [treeRoot];
+    while (q.length) {
+      const node = q.shift();
+      if (node.left) { highlight[node.left.val] = 'queued'; }
+      if (node.right) { highlight[node.right.val] = 'queued'; }
+      await visit(node);
+      if (node.left) q.push(node.left);
+      if (node.right) q.push(node.right);
+    }
+  }
+
+  drawTree(highlight);
+  document.getElementById('tTime').textContent = ((Date.now() - t0) / 1000).toFixed(2) + 's';
+  document.getElementById('treeStatus').textContent = 'done — ' + visitedCount + ' nodes visited';
+  tRunning = false;
+}
+
+document.getElementById('treeRun').addEventListener('click', runTreeTraversal);
+document.getElementById('treeNew').addEventListener('click', () => {
+  if (tRunning) return;
+  const vals = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 55, 65, 75, 90];
+  const shuffled = [...vals].sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * 4) + 9);
+  treeRoot = genTree(shuffled); drawTree();
+  document.getElementById('tVisited').textContent = 0; document.getElementById('tTime').textContent = '—';
+  document.getElementById('orderDisplay').innerHTML = ''; document.getElementById('treeStatus').textContent = 'new tree generated';
+});
+document.getElementById('treeAlgos').addEventListener('click', e => {
+  const b = e.target.closest('.algo-btn'); if (!b) return;
+  document.querySelectorAll('#treeAlgos .algo-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); tAlgo = b.dataset.algo;
+  renderComplexity('treeComplexity', TREE_COMPLEXITY[tAlgo]);
+});
+document.getElementById('treeSpeed').addEventListener('input', () => document.getElementById('treeSpeedLbl').textContent = document.getElementById('treeSpeed').value + '/5');
+
+const DEFAULT_VALS = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 55, 65, 75, 90];
+treeRoot = genTree(DEFAULT_VALS);
+setTimeout(drawTree, 100);
+renderComplexity('treeComplexity', TREE_COMPLEXITY['inorder']);
+
+window.addEventListener('resize', () => {
+  if (document.querySelector('.tab[data-tab="tree"]').classList.contains('active')) drawTree();
+});
+
+// init race cards
+initRace();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik's Cube Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="cube.css" />
+</head>
+<body>
+  <main class="app">
+    <div class="hud">
+      <div class="scramble-meta">
+        <div class="scramble-head">
+          <div class="kicker">Rubik's Cube</div>
+          <div class="hint">Drag to rotate</div>
+        </div>
+        <div id="info" class="line info"></div>
+        <div id="phase" class="line phase"></div>
+        <div id="move-display" class="line move"></div>
+      </div>
+    </div>
+
+    <canvas id="cube-canvas" aria-label="Rubik's cube"></canvas>
+
+    <div class="bottom-cta">
+      <button id="scramble-btn" class="glass-btn" type="button">Generate Scramble</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.min.js"></script>
+  <script type="module" src="cube.js"></script>
+</body>
+</html>

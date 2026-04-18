@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Terrain Map</title>
+  <link rel="stylesheet" href="terrain-map.css" />
+</head>
+<body>
+  <canvas id="terrain-webgl" aria-hidden="true"></canvas>
+  <canvas id="terrain-canvas" aria-label="Interactive text terrain map"></canvas>
+
+  <aside class="hud hud-top-left" aria-live="polite">
+    <canvas class="hud-webgl" aria-hidden="true"></canvas>
+    <p><span>Longitude</span><strong id="hud-longitude">0.000</strong></p>
+    <p><span>Latitude</span><strong id="hud-latitude">0.000</strong></p>
+    <p><span>Zoom</span><strong id="hud-zoom">1.00x</strong></p>
+    <p class="zoom-range">Range: 0.1x to 15x</p>
+  </aside>
+
+  <aside class="hud hud-bottom-left" aria-label="Height map legend">
+    <canvas class="hud-webgl" aria-hidden="true"></canvas>
+    <h2>Runtime Depth Map</h2>
+    <ul>
+      <li><i class="swatch trench"></i><span>Exception Void</span></li>
+      <li><i class="swatch abyssal"></i><span>Debug Basin</span></li>
+      <li><i class="swatch shelf"></i><span>Integration Shelf</span></li>
+      <li><i class="swatch land"></i><span>Stable Release Landmass</span></li>
+    </ul>
+  </aside>
+
+  <aside class="hud hud-top-right">
+    <canvas class="hud-webgl" aria-hidden="true"></canvas>
+    <p>Drag: move</p>
+    <p>Wheel: zoom</p>
+  </aside>
+
+  <script src="terrain-map.js"></script>
+</body>
+</html>
