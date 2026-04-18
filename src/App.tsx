@@ -116,38 +116,38 @@ const services = [
 const aboutBentoCards = [
   {
     title: "UI Engineering",
-    description: "Design-minded development across web apps, interfaces, and practical product workflows.",
+    description: "Scalable UI systems.",
     label: "Craft",
   },
   {
     title: "10+ Projects Shipped",
-    description: "Delivered production work from concept to launch with performance and polish in mind.",
+    description: "Idea to launch.",
     label: "Delivery",
   },
   {
     title: "4+ Years Building",
-    description: "Reusable component systems and interaction patterns that scale cleanly. Design-minded development across web apps, interfaces, and practical product workflows.",
+    description: "Reliable product execution.",
     label: "Experience",
   },
   {
     title: "Web + Mobile",
-    description: "Balanced implementation across responsive websites and cross-platform mobile apps.",
+    description: "Cross-platform builds.",
     label: "Range",
   },
   {
     title: "Design-to-Code",
-    description: "Converts visual direction into maintainable, performant interfaces with polish.",
+    description: "Design translated cleanly.",
     label: "Execution",
   },
   {
     title: "Fast Iteration",
-    description: "Short feedback loops and dependable delivery from prototype to production.",
+    description: "Quick iteration loops.",
     label: "Workflow",
   },
 ];
 
 const aboutBoardMessages = aboutBentoCards.map(
-  (card) => `${card.label}\n${card.title}\n${card.description}`
+  (card) => `${card.label}\n${card.title}`
 );
 
 const serviceCards = services.map((service, index) => ({
