@@ -1,2 +1,1 @@
-# jezzy.github.io
 yay
