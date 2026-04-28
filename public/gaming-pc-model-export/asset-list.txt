@@ -1,0 +1,4 @@
+public/desktop_pc/scene.gltf
+public/desktop_pc/scene.bin
+public/desktop_pc/license.txt
+public/desktop_pc/textures/*

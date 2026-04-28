@@ -8,6 +8,7 @@ import {
 import { MdEmail } from "react-icons/md";
 import AnimatedPinDemo from "./components/3d-pin-demo";
 import Dither from "./components/Dither";
+import ProjectsSlider from "./components/ProjectsSlider";
 import StaggeredMenu from "./components/StaggeredMenu";
 import TextFlippingBoardDemo from "./components/text-flipping-board-demo";
 import TextTerrainCanvas from "./components/TextTerrainCanvas";
@@ -113,6 +114,93 @@ const services = [
   },
 ];
 
+const projectCategories = [
+  {
+    key: "on-track",
+    label: "On Track",
+    projects: [
+      {
+        name: "Mags D Jewelry Website",
+        status: "Software Engineering",
+        summary: "Linear serverless deployment framework for Mags D Jewelry Business.",
+        stack: ["React", "Vite", "Tailwind", "Supabase", "Vercel"],
+        href: "https://github.com/edgardelibojr03-afk/MagsDJewelry",
+      },
+      {
+        name: "Odoo 18 Hotel App",
+        status: "ADET",
+        summary: "Odoo 18 hotel app for managing rooms and guests.",
+        stack: ["Python", "JavaScript", "SCSS"],
+        href: "https://github.com/JezCortez/Odoo18-Hotel-app",
+      },
+      {
+        name: "Davao Life App",
+        status: "Flutter Project",
+        summary: "AI-assited Davao-based events app.",
+        stack: ["Flutter", "Dart", "C++", "CMake"],
+        href: "https://github.com/JezCortez/my_copilot",
+      },
+    ],
+  },
+  {
+    key: "off-track",
+    label: "Off Track",
+    projects: [
+      {
+        name: "Linkroom",
+        status: "Deployed",
+        summary: "Interactive 3D room space with category objects to host links.",
+        stack: ["Svelte", "Three.js", "GSAP"],
+        href: "https://github.com/JezCortez/linkroom",
+      },
+      {
+        name: "Linkcard",
+        status: "Deployed",
+        summary: "Lightweight, customizable, and self-deployable linktree clone.",
+        stack: ["HTML", "CSS", "JS"],
+        href: "https://github.com/JezCortez/linkroom",
+      },
+      {
+        name: "nfcyes",
+        status: "Fixing Bugs",
+        summary: "Open Source NFC card reading app",
+        stack: ["Flutter", "Dart", "C++"],
+        href: "https://github.com/JezCortez/linkroom",
+      },
+      {
+        name: "UniVents",
+        status: "Finalizing Features",
+        summary: "Events app with attendance functionality using ID NFC and QR.",
+        stack: ["Flutter", "Dart", "C++"],
+      },
+    ],
+  },
+  {
+    key: "upcoming",
+    label: "Upcoming",
+    projects: [
+      {
+        name: "LumaBoy",
+        status: "Queued",
+        summary: "Open source, self-deployable game console emulator with syncing on different platforms.",
+        stack: ["React", "Tauri", "TypeScript", "pnpm", "Turborepo"],
+      },
+      {
+        name: "Obsidian GTasks",
+        status: "Queued",
+        summary: "Obsidian Google Tasks plugin to add specific lines on a note or the whole note as a Google Task.",
+        stack: ["TypeScript", "JavaScript", "Svelte"],
+      },
+      {
+        name: "Papyr",
+        status: "Currently Building",
+        summary: "Native Desktop Research & Thesis App with notes, citation management, LaTeX Editor and Sync Capabilities.",
+        stack: ["TypeScript", "Rust", "Tauri"],
+      },
+    ],
+  },
+];
+
 const aboutBentoCards = [
   {
     title: "UI Engineering",
@@ -205,7 +293,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = ["hero", "about", "stack", "showcase", "services", "contact"];
+    const sectionIds = ["hero", "about", "stack", "projects", "showcase", "services", "contact"];
     const observed = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -232,6 +320,7 @@ function App() {
     { label: "Hero", ariaLabel: "Go to hero section", link: "#hero" },
     { label: "About", ariaLabel: "Go to about section", link: "#about" },
     { label: "Tools", ariaLabel: "Go to toolkit section", link: "#stack" },
+    { label: "Projects", ariaLabel: "Go to projects section", link: "#projects" },
     { label: "Work", ariaLabel: "Go to showcase section", link: "#showcase" },
     { label: "Services", ariaLabel: "Go to services section", link: "#services" },
   ];
@@ -274,8 +363,8 @@ function App() {
             <Dither
               waveColor={[0.76, 0.76, 0.76]}
               disableAnimation={false}
-              enableMouseInteraction={true}
-              mouseRadius={0.3}
+              enableMouseInteraction={false}
+              mouseRadius={0}
               colorNum={3}
               waveAmplitude={0.24}
               waveFrequency={8}
@@ -327,6 +416,16 @@ function App() {
             <p className="section-label">Toolkit</p>
             <h2 className="section-title">Tools I Use.</h2>
             <ToolkitGrid toolGroups={toolGroups} />
+          </div>
+        </section>
+
+        <section id="projects" className="relative isolate z-20 min-h-screen scroll-mt-24 transition-opacity duration-700">
+          <div className="mx-auto flex min-h-screen max-w-6xl flex-col justify-start px-4 py-24 opacity-100 transition-all duration-700 sm:px-6 lg:px-10">
+            <p className="section-label">Projects</p>
+            <h2 className="section-title">Projects.</h2>
+            <div className="relative z-0 mt-6">
+              <ProjectsSlider categories={projectCategories} />
+            </div>
           </div>
         </section>
 

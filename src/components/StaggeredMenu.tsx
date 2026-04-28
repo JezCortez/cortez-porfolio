@@ -73,6 +73,15 @@ const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
   const busyRef = useRef(false);
 
   const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null);
+  const scrollAnimFrameRef = useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (scrollAnimFrameRef.current !== null) {
+        cancelAnimationFrame(scrollAnimFrameRef.current);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -317,18 +326,57 @@ const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     animateText(false);
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
+  const smoothScrollTo = useCallback((top: number) => {
+    const scroller = document.scrollingElement || document.documentElement;
+    const startTop = scroller.scrollTop;
+    const maxTop = Math.max(0, scroller.scrollHeight - window.innerHeight);
+    const targetTop = Math.min(Math.max(0, top), maxTop);
+    const distance = targetTop - startTop;
+
+    if (Math.abs(distance) < 2) {
+      scroller.scrollTop = targetTop;
+      return;
+    }
+
+    if (scrollAnimFrameRef.current !== null) {
+      cancelAnimationFrame(scrollAnimFrameRef.current);
+    }
+
+    const duration = 900;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      scroller.scrollTop = startTop + distance * eased;
+
+      if (t < 1) {
+        scrollAnimFrameRef.current = requestAnimationFrame(step);
+      } else {
+        scrollAnimFrameRef.current = null;
+      }
+    };
+
+    scrollAnimFrameRef.current = requestAnimationFrame(step);
+  }, []);
+
   const handleItemClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, link: string) => {
       if (link.startsWith("#")) {
         e.preventDefault();
-        const target = document.querySelector(link);
+        const target = document.querySelector(link) as HTMLElement | null;
         if (target) {
-          (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "start" });
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          closeMenu();
+          smoothScrollTo(top);
+          window.history.replaceState(null, "", link);
+          return;
         }
       }
       closeMenu();
     },
-    [closeMenu],
+    [closeMenu, smoothScrollTo],
   );
 
   React.useEffect(() => {
